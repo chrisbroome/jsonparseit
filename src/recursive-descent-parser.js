@@ -1,88 +1,64 @@
-'use strict';
-var
-  util = require('util'),
-  stream = require('stream'),
-  InvalidValueError = require('./errors/invalid-value-error'),
-  EndOfInputError = require('./errors/end-of-input-error'),
-  TypeMismatchError = require('./errors/type-mismatch-error'),
-  UnexpectedEndOfInputError = require('./errors/unexpected-end-of-input-error'),
-  ArrayNode = require('./nodes/array-node'),
-  FalseNode = require('./nodes/false-node'),
-  NullNode = require('./nodes/null-node'),
-  NumberNode = require('./nodes/number-node'),
-  ObjectNode = require('./nodes/object-node'),
-  PairNode = require('./nodes/pair-node'),
-  StringNode = require('./nodes/string-node'),
-  TrueNode = require('./nodes/true-node');
+import {Transform} from 'stream'
+import {createAssign} from './util/create-assign.js'
+import {createEndOfInputError} from './errors/end-of-input-error.js'
+import {createInvalidValueError} from './errors/invalid-value-error.js'
+import {createTypeMismatchError} from './errors/type-mismatch-error.js'
+import {createUnexpectedEndOfInputError} from './errors/unexpected-end-of-input-error.js'
+import {createArrayNode} from './nodes/array-node.js'
+import {createFalseNode} from './nodes/false-node.js'
+import {createNullNode} from './nodes/null-node.js'
+import {createNumberNode} from './nodes/number-node.js'
+import {createObjectNode} from './nodes/object-node.js'
+import {createPairNode} from './nodes/pair-node.js'
+import {createStringNode} from './nodes/string-node.js'
+import {createTrueNode} from './nodes/true-node.js'
 
-var slice = Array.prototype.slice;
+const RecursiveDescentParser = createAssign(Transform.prototype, {
 
-util.inherits(RecursiveDescentParser, stream.Transform);
-
-/**
- * @param {Object} options
- * @constructor
- */
-function RecursiveDescentParser(options) {
-  var
-    opts = options || {};
-
-  this._errors = [];
-  this._tokens = [];
-  this._tokenPointer = 0;
-  this._ignoreTokens = ['ws', 'nl'];
-  this.treeRoot = null;
-
-  opts.writableObjectMode = true;
-  opts.readableObjectMode = true;
-  stream.Transform.call(this, opts)
-}
-Object.assign(RecursiveDescentParser.prototype, {
-
-  _transform: function(token, encoding, cb) {
-    if (!this.ignoreTokens(token.type)) this._tokens.push(token);
-    cb();
+  _transform(token, encoding, cb) {
+    if (!this.ignoreTokens(token.type)) this._tokens.push(token)
+    cb()
   },
 
-  _flush: function(cb) {
-    this.treeRoot = this.value();
-    this.assertEndOfInput();
-    if (this.hasErrors()) this.emit('error', this.getErrors());
-    this.push(this.treeRoot);
-    cb();
+  _flush(cb) {
+    this.treeRoot = this.value()
+    this.assertEndOfInput()
+    if (this.hasErrors()) this.emit('error', this.getErrors())
+    this.push(this.treeRoot)
+    cb()
   },
 
   /**
    * Adds an error to the internal error stack
    * @param {Error} err
-   * @returns {boolean}
+   * @returns {boolean} Always false, so assertions can `return this.error(...)`
    */
-  error: function error(err) {
-    this._errors.push(err);
-    return false;
+  error(err) {
+    this._errors.push(err)
+    return false
   },
 
   /**
    * Advances the iterator
    */
-  next: function next() {
-    this._tokenPointer += 1;
+  next() {
+    this._tokenPointer += 1
   },
 
   /**
    * Get the internal error stack
-   * @returns {Array}
+   * @returns {Error[]}
    */
-  getErrors: function getErrors() {
-    return this._errors;
+  getErrors() {
+    return this._errors
   },
 
   /**
    * Whether or not we have errors
-   * @return {boolean}
+   * @returns {boolean}
    */
-  hasErrors: function() {
-    return this._errors.length > 0;
+  hasErrors() {
+    return this._errors.length > 0
   },
 
   /**
@@ -90,220 +66,214 @@ Object.assign(RecursiveDescentParser.prototype, {
    * @param {string} tokenType
    * @returns {boolean}
    */
-  ignoreTokens: function ignoreTokens(tokenType) {
-    return this._ignoreTokens.indexOf(tokenType) >= 0;
+  ignoreTokens(tokenType) {
+    return this._ignoreTokens.includes(tokenType)
   },
 
   /**
    * Get the current token in the token stack
    * @returns {Token}
    */
-  currentToken: function currentToken() {
-    return this._tokens[this._tokenPointer];
+  currentToken() {
+    return this._tokens[this._tokenPointer]
   },
 
   /**
-   * Parses an object token
-   * @returns {Object|null}
+   * Parses an object
+   * @returns {object|null}
    */
-  object: function object() {
-    return this.parseContainer(ObjectNode, 'pair');
+  object() {
+    return this.parseContainer(createObjectNode, 'pair')
   },
 
   /**
    * Parses a key/value pair
-   * @returns {KeyValuePairNode}
+   * @returns {object}
    */
-  pair: function pair() {
-    var key = this.parseString(), value;
-    this.nextTerminalToken(':');
-    value = this.value();
-    return new PairNode({key: key, value: value});
+  pair() {
+    const key = this.parseString()
+    this.nextTerminalToken(':')
+    const value = this.value()
+    return createPairNode({key, value})
   },
 
   /**
    * Parses a value
-   * @returns {*}
+   * @returns {object|null}
    */
-  value: function value() {
-    var token = this.currentToken();
-    if (!this.assertNotEndOfInput('value')) return null;
+  value() {
+    const token = this.currentToken()
+    if (!this.assertNotEndOfInput('value')) return null
     switch (token.type) {
-      case 'false': return this.parseFalse();
-      case 'null': return this.parseNull();
-      case 'number': return this.parseNumber();
-      case 'string': return this.parseString();
-      case 'true': return this.parseTrue();
-      case '{': return this.object();
-      case '[': return this.array();
+      case 'false': return this.parseFalse()
+      case 'null': return this.parseNull()
+      case 'number': return this.parseNumber()
+      case 'string': return this.parseString()
+      case 'true': return this.parseTrue()
+      case '{': return this.object()
+      case '[': return this.array()
       default:
-        this.error(new InvalidValueError(token));
-        return null;
+        this.error(createInvalidValueError(token))
+        return null
     }
   },
 
   /**
    * Parses an array
-   * @returns {Object|null}
+   * @returns {object|null}
    */
-  array: function array() {
-    return this.parseContainer(ArrayNode, 'value');
+  array() {
+    return this.parseContainer(createArrayNode, 'value')
   },
 
   /**
-   * Parses the 'false' expression
-   * @returns {Object|null}
+   * Parses the 'false' literal
+   * @returns {object|null}
    */
-  parseFalse: function parseFalse() {
-    return this.parseTerminal(FalseNode);
+  parseFalse() {
+    return this.parseTerminal('false', createFalseNode)
   },
 
   /**
    * Parses a number
-   * @returns {Object|null}
+   * @returns {object|null}
    */
-  parseNumber: function parseNumber() {
-    return this.parseTerminal(NumberNode);
+  parseNumber() {
+    return this.parseTerminal('number', createNumberNode)
   },
 
   /**
-   * Parses null
-   * @returns {Object|null}
+   * Parses the 'null' literal
+   * @returns {object|null}
    */
-  parseNull: function parseNull() {
-    return this.parseTerminal(NullNode);
+  parseNull() {
+    return this.parseTerminal('null', createNullNode)
   },
 
   /**
    * Parses a string
-   * @returns {Object|null}
+   * @returns {object|null}
    */
-  parseString: function parseString() {
-    return this.parseTerminal(StringNode);
+  parseString() {
+    return this.parseTerminal('string', createStringNode)
   },
 
   /**
-   * Parses the 'true' literal expression
-   * @returns {Object|null}
+   * Parses the 'true' literal
+   * @returns {object|null}
    */
-  parseTrue: function parseTrue(){
-    return this.parseTerminal(TrueNode);
+  parseTrue() {
+    return this.parseTerminal('true', createTrueNode)
   },
 
   /**
    * Parses an opening token, closing token, and anything nested inside
-   * @param {ContainerNode} ContainerNodeCtor - The subclass constructor of type {@link ContainerNode} to use when creating this node
-   * @param {String} nestedMemberHandler - The name of the method that handles parsing the nested elements
-   * @returns {Object|null}
+   * @param {Function} createNode - Factory for the container node; its `open`, `close` and `sep` say which tokens to expect
+   * @param {string} nestedMemberHandler - The name of the method that parses one nested member
+   * @returns {object|null}
    */
-  parseContainer: function parseContainer(ContainerNodeCtor, nestedMemberHandler) {
-    var token, node = new ContainerNodeCtor, open = node.open, close = node.close;
-    this.nextTerminalToken(open);
-    if (!this.assertNotEndOfInput(close, '|', nestedMemberHandler)) return null;
-    token = this.currentToken();
-    if (token.type !== close) this.parseContainerMembers(node, nestedMemberHandler);
-    if (!this.assertNotEndOfInput(close)) return null;
-    this.nextTerminalToken(close);
-    return node;
+  parseContainer(createNode, nestedMemberHandler) {
+    const node = createNode()
+    const {open, close} = node
+    this.nextTerminalToken(open)
+    if (!this.assertNotEndOfInput(close, '|', nestedMemberHandler)) return null
+    if (this.currentToken().type !== close) this.parseContainerMembers(node, nestedMemberHandler)
+    if (!this.assertNotEndOfInput(close)) return null
+    this.nextTerminalToken(close)
+    return node
   },
 
   /**
-   * Parses a list of values
-   * @param {TerminalNode} containerNode - The subclass constructor of type {@link ListNode} to use when creating this node
-   * @param {String} memberHandler - The name of the method that handles parsing one element of the list
-   * @returns {Object}
+   * Parses a separated list of members into a container node's `items`
+   * @param {object} node - The container node to fill
+   * @param {string} memberHandler - The name of the method that parses one member
+   * @returns {object}
    */
-  parseContainerMembers: function parseContainerMembers(containerNode, memberHandler) {
-    var token, notDone = true, node = containerNode, separator = node.sep;
+  parseContainerMembers(node, memberHandler) {
+    const separator = node.sep
+    let notDone
     do {
-      node.items.push(this[memberHandler]());
-      if (!this.assertNotEndOfInput(separator, memberHandler)) return node;
-      token = this.currentToken();
-      notDone = token.type === separator;
-      if (notDone) this.nextTerminalToken(separator);
-    } while(notDone);
-    return node;
+      node.items.push(this[memberHandler]())
+      if (!this.assertNotEndOfInput(separator, memberHandler)) return node
+      notDone = this.currentToken().type === separator
+      if (notDone) this.nextTerminalToken(separator)
+    } while (notDone)
+    return node
   },
 
   /**
    * Parses a terminal of the specified type AND advances the iterator to the next token in the stream
-   * @param {TerminalNode} NodeCtor - The constructor to use to create the node
-   * @returns {Object|null}
+   * @param {string} type - The token type to expect
+   * @param {Function} createNode - Factory that builds the node from the token
+   * @returns {object|null}
    */
-  parseTerminal: function parseTerminal(NodeCtor) {
-    var type = NodeCtor.type;
-    var token = this.nextTerminalToken(type);
-    if (!token) return null;
-    return new NodeCtor(token);
+  parseTerminal(type, createNode) {
+    const token = this.nextTerminalToken(type)
+    if (!token) return null
+    return createNode(token)
   },
 
   /**
    * Gets the next terminal token AND advances the iterator to the next token in the stream
-   * @param {String} type - The type of terminal that we are expecting next
-   * @returns {Object|null}
+   * @param {string} type - The type of terminal that we are expecting next
+   * @returns {Token|null}
    */
-  nextTerminalToken: function nextTerminalToken(type) {
-    if (!this.assertNotEndOfInput(type)) return null;
-    if (!this.assertTypeEquals(type)) return null;
-    var token = this.currentToken();
-    this.next();
-    return token;
+  nextTerminalToken(type) {
+    if (!this.assertNotEndOfInput(type)) return null
+    if (!this.assertTypeEquals(type)) return null
+    const token = this.currentToken()
+    this.next()
+    return token
   },
 
-  assertCurrentToken: function assertCurrentToken(tokenTest, ErrorCtor) {
-    var token = this.currentToken();
-    var expectation = expectToken(tokenTest, ErrorCtor);
-    var expectationArgs = slice.call(arguments, 2);
-    var tokenAssertion = expectation.apply(null, expectationArgs);
-    var assertionResult = tokenAssertion(token);
-    return (assertionResult instanceof Error) ? this.error(assertionResult) : true;
+  /**
+   * Runs `tokenTest(currentToken, ...expectationArgs)`. On failure, records
+   * `createError(...expectationArgs, currentToken)` and returns false.
+   * @param {Function} tokenTest
+   * @param {Function} createError
+   * @param {...*} expectationArgs
+   * @returns {boolean}
+   */
+  assertCurrentToken(tokenTest, createError, ...expectationArgs) {
+    const token = this.currentToken()
+    return tokenTest(token, ...expectationArgs) || this.error(createError(...expectationArgs, token))
   },
 
-  assertEndOfInput: function assertEndOfInput() {
-    return this.assertCurrentToken(tokenDoesNotExist, EndOfInputError);
+  assertEndOfInput() {
+    return this.assertCurrentToken(tokenDoesNotExist, createEndOfInputError)
   },
 
-  assertNotEndOfInput: function assertNotEndOfInput() {
-    var expectedValues = slice.call(arguments, 0);
-    return this.assertCurrentToken(tokenExists, UnexpectedEndOfInputError, expectedValues);
+  assertNotEndOfInput(...expectedValues) {
+    return this.assertCurrentToken(tokenExists, createUnexpectedEndOfInputError, expectedValues)
   },
 
-  assertTypeEquals: function assertTypeEquals(type) {
-    return this.assertCurrentToken(tokenTypeMatches, TypeMismatchError, type);
-  }
+  assertTypeEquals(type) {
+    return this.assertCurrentToken(tokenTypeMatches, createTypeMismatchError, type)
+  },
 
-});
+})
 
-function tokenDoesNotExist(token) {
-  return !token;
-}
+const tokenDoesNotExist = token => !token
 
-function tokenExists(token) {
-  return !!token;
-}
+const tokenExists = token => !!token
 
-function tokenTypeMatches(token, type) {
-  return token.type === type;
-}
-
-function expectToken(tokenTest, ErrorCtor) {
-  return function expectation() {
-    var expectationArgs = slice.call(arguments, 0);
-    return function applyTokenTest(token) {
-      var tokenTestArgs = slice.call(arguments, 0);
-      return tokenTest.apply(null, tokenTestArgs.concat(expectationArgs)) || applyNew(ErrorCtor, expectationArgs.concat(tokenTestArgs));
-    };
-  };
-}
-
-// like calling the new operator to construct an object but allows a variable number of arguments
-function applyNew(Ctor, args) {
-  var err = Object.create(Ctor.prototype);
-  Ctor.apply(err, args);
-  return err;
-}
+const tokenTypeMatches = (token, type) => token.type === type
 
 /**
- * @type {RecursiveDescentParser}
+ * Creates a parser stream: write lexit tokens in, read a single AST root out.
+ * Errors are collected rather than thrown, then emitted once as an array on 'error'.
+ * @param {object} [options={}] - Transform stream options (object mode is always on)
+ * @returns {object}
  */
-module.exports = RecursiveDescentParser;
+export const createRecursiveDescentParser = (options = {}) => {
+  const opts = Object.assign({}, options, {writableObjectMode: true, readableObjectMode: true})
+  const parser = createAssign(RecursiveDescentParser, {
+    _errors: [],
+    _tokens: [],
+    _tokenPointer: 0,
+    _ignoreTokens: ['ws', 'nl'],
+    treeRoot: null,
+  })
+  Transform.call(parser, opts)
+  return parser
+}

@@ -1,18 +1,12 @@
-var
-  util = require('util'),
-  ErrorBase = require('./error-base');
+import {createAssign} from '../util/create-assign.js'
+import {ErrorBase, createError} from './error-base.js'
 
-util.inherits(UnexpectedEndOfInputError, ErrorBase);
-
-/**
- * @type {UnexpectedEndOfInputError}
- */
-module.exports = UnexpectedEndOfInputError;
+const UnexpectedEndOfInputError = createAssign(ErrorBase, {name: 'UnexpectedEndOfInputError'})
 
 /**
- * @param {*} expectedValues
- * @constructor
+ * Input ended before the JSON value was complete
+ * @param {string[]} expectedValues - What the parser was expecting instead
+ * @returns {Error}
  */
-function UnexpectedEndOfInputError(expectedValues) {
-  ErrorBase.call(this, 'Unexpected end of input reached. Expected ' + expectedValues.join(' '));
-}
+export const createUnexpectedEndOfInputError = expectedValues => createError(UnexpectedEndOfInputError, createUnexpectedEndOfInputError,
+  `Unexpected end of input reached. Expected ${expectedValues.join(' ')}`)

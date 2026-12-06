@@ -1,25 +1,15 @@
-'use strict';
-
-var
-  util = require('util'),
-  NodeBase = require('./node-base');
-
-util.inherits(ContainerNode, NodeBase);
+import {createAssign} from '../util/create-assign.js'
+import {NodeBase} from './node-base.js'
 
 /**
- * @type {ContainerNode}
+ * Prototype for nodes that hold a delimited list of child nodes. The parser
+ * reads `open`, `close` and `sep` to know which tokens to expect.
  */
-module.exports = ContainerNode;
+export const ContainerNode = createAssign(NodeBase, {
 
-/**
- * @param {object} options
- * @constructor
- */
-function ContainerNode(options) {
-  var opts = options || {};
-  NodeBase.call(this, opts);
-  this.open = opts.open || void 0;
-  this.close = opts.close || void 0;
-  this.sep = opts.sep || void 0;
-  this.items = opts.items || [];
-}
+  open: null,
+  close: null,
+  sep: null,
+  items: null,
+
+})

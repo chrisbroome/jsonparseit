@@ -1,4 +1,5 @@
-module.exports = {
+/** Declarative JSON grammar. Documentation only: the parser is hand-written and does not use it. */
+export const grammar = {
   object: [
     ['{', '}'],
     ['{', 'members', '}']
@@ -27,4 +28,4 @@ module.exports = {
     ['false'],
     ['null']
   ]
-};
+}

@@ -1,25 +1,10 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {ContainerNode} from './container-node.js'
 
-var
-  util = require('util'),
-  ContainerNode = require('./container-node');
-
-util.inherits(ObjectNode, ContainerNode);
+const ObjectNode = createAssign(ContainerNode)
 
 /**
- * @type {ObjectNode}
+ * @param {{items: object[]}} [options]
+ * @returns {object}
  */
-module.exports = ObjectNode;
-
-/**
- * @param {object} options
- * @constructor
- */
-function ObjectNode(options) {
-  var opts = options || {};
-  ContainerNode.call(this, opts);
-  this.type = 'object';
-  this.open = '{';
-  this.close = '}';
-  this.sep = ',';
-}
+export const createObjectNode = ({items = []} = {}) => createAssign(ObjectNode, {type: 'object', open: '{', close: '}', sep: ',', items})

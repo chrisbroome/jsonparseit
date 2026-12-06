@@ -1,5 +1,4 @@
-'use strict';
-var createToken = require('lexit').createToken;
+import {createToken} from 'lexit'
 
 /**
  * Creates a token for a number literal
@@ -7,6 +6,4 @@ var createToken = require('lexit').createToken;
  * @param {FileInfo} fileInfo
  * @returns {Token}
  */
-module.exports = function createNumberToken(terminalMatch, fileInfo) {
-  return createToken({terminalMatch: terminalMatch, fileInfo: fileInfo, value: +terminalMatch.value});
-};
+export const createNumberToken = (terminalMatch, fileInfo) => createToken({terminalMatch, fileInfo, value: +terminalMatch.value})

@@ -1,6 +1,16 @@
-exports.errors = require('./src/errors');
-exports.grammar = require('./src/grammar');
-exports.nodes = require('./src/nodes');
-exports.RecursiveDescentParser = require('./src/recursive-descent-parser');
-exports.terminalList = require('./src/terminal-list');
-exports.tokenFactory = require('./src/token-factory');
+export {createRecursiveDescentParser} from './src/recursive-descent-parser.js'
+export {terminalList} from './src/terminal-list.js'
+export {tokenFactory} from './src/token-factory.js'
+export {grammar} from './src/grammar.js'
+export {createArrayNode} from './src/nodes/array-node.js'
+export {createFalseNode} from './src/nodes/false-node.js'
+export {createNullNode} from './src/nodes/null-node.js'
+export {createNumberNode} from './src/nodes/number-node.js'
+export {createObjectNode} from './src/nodes/object-node.js'
+export {createPairNode} from './src/nodes/pair-node.js'
+export {createStringNode} from './src/nodes/string-node.js'
+export {createTrueNode} from './src/nodes/true-node.js'
+export {createEndOfInputError} from './src/errors/end-of-input-error.js'
+export {createInvalidValueError} from './src/errors/invalid-value-error.js'
+export {createTypeMismatchError} from './src/errors/type-mismatch-error.js'
+export {createUnexpectedEndOfInputError} from './src/errors/unexpected-end-of-input-error.js'

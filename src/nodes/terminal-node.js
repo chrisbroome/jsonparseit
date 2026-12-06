@@ -1,22 +1,5 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {ValueNode} from './value-node.js'
 
-var
-  util = require('util'),
-  ValueNode = require('./value-node');
-
-util.inherits(TerminalNode, ValueNode);
-
-/**
- * @type {TerminalNode}
- */
-module.exports = TerminalNode;
-
-/**
- * @param {object} options
- * @constructor
- */
-function TerminalNode(options) {
-  var opts = options || {};
-  ValueNode.call(this, opts);
-//  this.originalValue = opts.originalValue;
-}
+/** Prototype for leaf nodes built from a single token */
+export const TerminalNode = createAssign(ValueNode)

@@ -1,15 +1,10 @@
-'use strict';
-
 /**
- * @type {NodeBase}
+ * Prototype for every AST node. Node data (`type`, `value`, `items`, ...) is
+ * always set as own properties by the factories so that it survives
+ * `JSON.stringify` and shows up in `util.inspect`.
  */
-module.exports = NodeBase;
+export const NodeBase = {
 
-/**
- * @param {object} options
- * @constructor
- */
-function NodeBase(options) {
-  var opts = options || {};
-  this.type = opts.type;
+  type: null,
+
 }

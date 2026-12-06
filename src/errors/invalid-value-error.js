@@ -1,18 +1,12 @@
-var
-  util = require('util'),
-  ErrorBase = require('./error-base');
+import {createAssign} from '../util/create-assign.js'
+import {ErrorBase, createError} from './error-base.js'
 
-util.inherits(InvalidValueError, ErrorBase);
+const InvalidValueError = createAssign(ErrorBase, {name: 'InvalidValueError'})
 
 /**
- * @constructor
+ * A token that cannot start a JSON value
  * @param {Token} token
+ * @returns {Error}
  */
-function InvalidValueError(token) {
-  ErrorBase.call(this, 'Invalid value');
-  this.token = token;
-  this.fileInfo = token.fileInfo;
-}
-
-/** @type {InvalidValueError} */
-module.exports = InvalidValueError;
+export const createInvalidValueError = token => createError(InvalidValueError, createInvalidValueError,
+  'Invalid value', {token, fileInfo: token.fileInfo})

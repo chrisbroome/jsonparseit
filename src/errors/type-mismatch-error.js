@@ -1,21 +1,13 @@
-var
-  util = require('util'),
-  ErrorBase = require('./error-base');
+import {createAssign} from '../util/create-assign.js'
+import {ErrorBase, createError} from './error-base.js'
 
-util.inherits(TypeMismatchError, ErrorBase);
-
-/**
- * @type {TypeMismatchError}
- */
-module.exports = TypeMismatchError;
+const TypeMismatchError = createAssign(ErrorBase, {name: 'TypeMismatchError'})
 
 /**
+ * A token of a different type than the grammar requires
  * @param {string} expectedType
- * @param {Token} token
- * @constructor
+ * @param {Token} token - The token actually found
+ * @returns {Error}
  */
-function TypeMismatchError(expectedType, token) {
-  ErrorBase.call(this, token.toString() + ': expected ' + expectedType + ' actual type seen was ' + token.type);
-  this.token = token;
-  this.expectedType = expectedType;
-}
+export const createTypeMismatchError = (expectedType, token) => createError(TypeMismatchError, createTypeMismatchError,
+  `${token}: expected ${expectedType} actual type seen was ${token.type}`, {token, expectedType})

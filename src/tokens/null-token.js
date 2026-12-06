@@ -1,12 +1,9 @@
-'use strict';
-var createToken = require('lexit').createToken;
+import {createToken} from 'lexit'
 
 /**
- * Creates a token for the literal \`null\`
+ * Creates a token for the literal `null`
  * @param {TerminalMatch} terminalMatch
  * @param {FileInfo} fileInfo
  * @returns {Token}
  */
-module.exports = function createNullToken(terminalMatch, fileInfo) {
-  return createToken({terminalMatch: terminalMatch, fileInfo: fileInfo, value: null});
-};
+export const createNullToken = (terminalMatch, fileInfo) => createToken({terminalMatch, fileInfo, value: null})

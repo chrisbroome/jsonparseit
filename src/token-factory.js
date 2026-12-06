@@ -1,42 +1,37 @@
-var
-  createToken = require('lexit').createToken,
-  createEmptyStringToken = require('./tokens/empty-string-token'),
-  createErrorToken = require('./tokens/error-token'),
-  createFalseToken = require('./tokens/false-token'),
-  createNullToken = require('./tokens/null-token'),
-  createNumberToken = require('./tokens/number-token'),
-  createStringToken = require('./tokens/string-token'),
-  createTrueToken = require('./tokens/true-token');
+import {createToken} from 'lexit'
+import {createErrorToken} from './tokens/error-token.js'
+import {createFalseToken} from './tokens/false-token.js'
+import {createNullToken} from './tokens/null-token.js'
+import {createNumberToken} from './tokens/number-token.js'
+import {createStringToken} from './tokens/string-token.js'
+import {createTrueToken} from './tokens/true-token.js'
 
-var tokenTable = {
+// createEmptyStringToken (./tokens/empty-string-token.js) is unused: `""` is matched by a 'string' terminal
+const tokenTable = {
   'error': createErrorToken,
-  //'emptyString': createEmptyStringToken,
   'string': createStringToken,
   'number': createNumberToken,
   'null': createNullToken,
   'true': createTrueToken,
-  'false': createFalseToken
-};
+  'false': createFalseToken,
+}
 
 /**
  * Default factory for terminal types without a specific token factory (punctuation, whitespace, newlines)
  * @param {TerminalMatch} terminalMatch
  * @param {FileInfo} fileInfo
- * @return {Token}
+ * @returns {Token}
  */
-function createDefaultToken(terminalMatch, fileInfo) {
-  return createToken({terminalMatch: terminalMatch, fileInfo: fileInfo, value: terminalMatch.value});
-}
+const createDefaultToken = (terminalMatch, fileInfo) => createToken({terminalMatch, fileInfo, value: terminalMatch.value})
 
 /**
+ * lexit token factory that gives each JSON token a JSON-specific `value`
  * @param {TerminalMatch} terminalMatch
  * @param {FileInfo} fileInfo
- * @return {Token}
+ * @returns {Token}
  */
-module.exports = function(terminalMatch, fileInfo) {
-  var
-    type = terminalMatch.type,
-    createTokenForType = tokenTable.hasOwnProperty(type) ? tokenTable[type] : createDefaultToken;
-
-  return createTokenForType(terminalMatch, fileInfo);
-};
+export const tokenFactory = (terminalMatch, fileInfo) => {
+  const {type} = terminalMatch
+  const createTokenForType = Object.hasOwn(tokenTable, type) ? tokenTable[type] : createDefaultToken
+  return createTokenForType(terminalMatch, fileInfo)
+}

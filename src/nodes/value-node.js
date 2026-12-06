@@ -1,22 +1,9 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {NodeBase} from './node-base.js'
 
-var
-  util = require('util'),
-  NodeBase = require('./node-base');
+/** Prototype for nodes that hold a value */
+export const ValueNode = createAssign(NodeBase, {
 
-util.inherits(ValueNode, NodeBase);
+  value: null,
 
-/**
- * @type {ValueNode}
- */
-module.exports = ValueNode;
-
-/**
- * @param {object} options
- * @constructor
- */
-function ValueNode(options) {
-  var opts = options || {};
-  NodeBase.call(this, opts);
-  this.value = opts.value;
-}
+})

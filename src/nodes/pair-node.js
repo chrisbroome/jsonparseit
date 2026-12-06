@@ -1,24 +1,16 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {ValueNode} from './value-node.js'
 
-var
-  util = require('util'),
-  ValueNode = require('./value-node');
+const PairNode = createAssign(ValueNode, {
 
-util.inherits(KeyValuePairNode, ValueNode);
+  key: null,
+  sep: null,
 
-/**
- * @type {KeyValuePairNode}
- */
-module.exports = KeyValuePairNode;
+})
 
 /**
- * @param {object} options
- * @constructor
+ * A key/value member of an object
+ * @param {{key: object, value: object}} [options]
+ * @returns {object}
  */
-function KeyValuePairNode(options) {
-  var opts = options || {};
-  ValueNode.call(this, opts);
-  this.type = 'pair';
-  this.sep = ':';
-  this.key = opts.key;
-}
+export const createPairNode = ({key, value} = {}) => createAssign(PairNode, {type: 'pair', value, sep: ':', key})

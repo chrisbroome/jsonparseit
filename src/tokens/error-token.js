@@ -1,5 +1,4 @@
-'use strict';
-var createToken = require('lexit').createToken;
+import {createToken} from 'lexit'
 
 /**
  * Creates a token for input that matched no terminal
@@ -7,6 +6,4 @@ var createToken = require('lexit').createToken;
  * @param {FileInfo} fileInfo
  * @returns {Token}
  */
-module.exports = function createErrorToken(terminalMatch, fileInfo) {
-  return createToken({terminalMatch: terminalMatch, fileInfo: fileInfo, value: void 0});
-};
+export const createErrorToken = (terminalMatch, fileInfo) => createToken({terminalMatch, fileInfo, value: undefined})

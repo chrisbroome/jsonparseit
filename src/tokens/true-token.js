@@ -1,12 +1,9 @@
-'use strict';
-var createToken = require('lexit').createToken;
+import {createToken} from 'lexit'
 
 /**
- * Creates a token for the literal \`true\`
+ * Creates a token for the literal `true`
  * @param {TerminalMatch} terminalMatch
  * @param {FileInfo} fileInfo
  * @returns {Token}
  */
-module.exports = function createTrueToken(terminalMatch, fileInfo) {
-  return createToken({terminalMatch: terminalMatch, fileInfo: fileInfo, value: true});
-};
+export const createTrueToken = (terminalMatch, fileInfo) => createToken({terminalMatch, fileInfo, value: true})

@@ -1,24 +1,9 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {TerminalNode} from './terminal-node.js'
 
-var
-  util = require('util'),
-  TerminalNode = require('./terminal-node');
-
-util.inherits(NullNode, TerminalNode);
+const NullNode = createAssign(TerminalNode)
 
 /**
- * @type {NullNode}
+ * @returns {object}
  */
-module.exports = NullNode;
-
-/**
- * @param {object} options
- * @constructor
- */
-function NullNode(options) {
-  var opts = options || {};
-  TerminalNode.call(this, opts);
-  this.type = 'null';
-  this.value = null;
-}
-NullNode.type = 'null';
+export const createNullNode = () => createAssign(NullNode, {type: 'null', value: null})

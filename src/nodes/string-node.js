@@ -1,24 +1,10 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {TerminalNode} from './terminal-node.js'
 
-var
-  util = require('util'),
-  TerminalNode = require('./terminal-node');
-
-util.inherits(StringNode, TerminalNode);
+const StringNode = createAssign(TerminalNode)
 
 /**
- * @param {object} options
- * @constructor
+ * @param {{value: string}} token - A string token
+ * @returns {object}
  */
-function StringNode(options) {
-  var opts = options || {};
-  TerminalNode.call(this, opts);
-  this.type = 'string';
-}
-StringNode.type = 'string';
-
-/**
- * @type {StringNode}
- */
-module.exports = StringNode;
-
+export const createStringNode = ({value} = {}) => createAssign(StringNode, {type: 'string', value})

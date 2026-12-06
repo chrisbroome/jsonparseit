@@ -1,8 +1,7 @@
-var
-  lexit = require('lexit'),
-  tokenFactory = require('./token-factory');
+import {createTerminal, createTerminalList} from 'lexit'
+import {tokenFactory} from './token-factory.js'
 
-var terminals = [
+const terminals = [
   [':', /^(:)/],
   [',', /^(,)/],
   ['{', /^(\{)/],
@@ -18,11 +17,10 @@ var terminals = [
   ['number', /^(-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?)/],
   ['string', /^("")/],
   ['string', /^("(((?:\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))|[^"\\])+)")/]
-];
+]
 
-module.exports = lexit.createTerminalList({
-  items: terminals.map(function(terminal) {
-    return lexit.createTerminal({type: terminal[0], expression: terminal[1]});
-  }),
-  tokenFactory: tokenFactory
-});
+/** lexit terminal list for JSON; pass it to lexit's createTokenizer */
+export const terminalList = createTerminalList({
+  items: terminals.map(([type, expression]) => createTerminal({type, expression})),
+  tokenFactory,
+})

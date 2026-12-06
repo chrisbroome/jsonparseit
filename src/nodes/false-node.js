@@ -1,24 +1,9 @@
-'use strict';
+import {createAssign} from '../util/create-assign.js'
+import {TerminalNode} from './terminal-node.js'
 
-var
-  util = require('util'),
-  TerminalNode = require('./terminal-node');
-
-util.inherits(FalseNode, TerminalNode);
+const FalseNode = createAssign(TerminalNode)
 
 /**
- * @type {FalseNode}
+ * @returns {object}
  */
-module.exports = FalseNode;
-
-/**
- * @param {object} options
- * @constructor
- */
-function FalseNode(options) {
-  var opts = options || {};
-  TerminalNode.call(this, opts);
-  this.type = 'false';
-  this.value = false;
-}
-FalseNode.type = 'false';
+export const createFalseNode = () => createAssign(FalseNode, {type: 'false', value: false})
