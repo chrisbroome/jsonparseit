@@ -16,8 +16,15 @@
     "name": "Chris Broome",
     "email": "chrisbroome7@gmail.com"
   },
-  "repository": "https://github.com/chrisbroome/jsonparseit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrisbroome/jsonparseit.git"
+  },
   "dependencies": {
     "lexit": "^4.0.0"
-  }
+  },
+  "files": [
+    "index.js",
+    "lib/"
+  ]
 }
