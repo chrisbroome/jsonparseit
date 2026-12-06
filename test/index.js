@@ -50,7 +50,7 @@ function getOutputStream(tokenizer, parser) {
   output._flush = function(cb) {
     var errors = parser.getErrors();
     this.push(util.inspect(this.treeRoot, {colors: true, depth: null}) + '\n');
-    this.push(tokenizer.toString());
+    this.push(tokenizer.toString().replace(/\n?$/, '\n'));
     this.push('Parsed ' + parser._tokenPointer + ' tokens. ' + errors.length + ' errors.\n');
     cb();
   };
@@ -88,10 +88,10 @@ function getInputStream() {
 
 /**
  * @param {TerminalList} terminalList
- * @return {lexit.Tokenizer}
+ * @return {Tokenizer}
  */
 function getTokenizer(terminalList) {
-  var tokenizer = new lexit.Tokenizer(terminalList);
+  var tokenizer = lexit.createTokenizer(terminalList);
 
   tokenizer.on('error', function(err) {
     console.error('tokenizer:error');

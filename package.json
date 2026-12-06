@@ -3,6 +3,9 @@
   "version": "2.0.2",
   "description": "A JSON parser",
   "main": "index.js",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "start": "node ./test/index.js ./package.json",
     "test": "node ./test/index.js ./test/fixtures/test.json",
@@ -15,6 +18,6 @@
   },
   "repository": "https://github.com/chrisbroome/jsonparseit",
   "dependencies": {
-    "lexit": "^2.1.1"
+    "lexit": "^4.0.0"
   }
 }
