@@ -15,7 +15,6 @@
   },
   "repository": "https://github.com/chrisbroome/jsonparseit",
   "dependencies": {
-    "lexit": "^2.1.1",
-    "lodash": "^4.18.1"
+    "lexit": "^2.1.1"
   }
 }

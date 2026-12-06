@@ -39,7 +39,7 @@ fs.ReadStream → lexit.Tokenizer(terminalList) → whitespace filter → Recurs
 
 ## Conventions
 
-- ES5-style CommonJS: `var`, constructor functions, `util.inherits`, and prototype methods attached with `_.extend`. Most files start with `'use strict'`. Match this style rather than introducing classes, `const`/`let`, or ESM.
+- ES5-style CommonJS: `var`, constructor functions, `util.inherits`, and prototype methods attached with `Object.assign`. `lexit` is the only runtime dependency, so prefer built-ins over adding new ones. Most files start with `'use strict'`. Match this style rather than introducing classes, `const`/`let`, or ESM.
 - One class per file, in kebab-case filenames, with JSDoc `@constructor` / `@type` annotations. Files typically put `module.exports` near the top, which relies on function hoisting.
 
 ## Gotchas
